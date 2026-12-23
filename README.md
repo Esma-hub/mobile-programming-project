@@ -1,56 +1,178 @@
-# StudyFlow – Mobile Programming Project
+# StudyFlow
 
-**Team:** 6  
-**Course:** MTM4186 – Mobile Programming  
-**Project:** StudyFlow
+**StudyFlow**, öğrencilerin derslerini, görevlerini ve çalışma sürelerini planlamalarına yardımcı olmak amacıyla **Flutter ve Dart** kullanılarak geliştirilmiş bir mobil uygulamadır.
 
-## Project Overview
+Uygulama, ortak bir kod tabanı üzerinden **iOS ve Android** platformlarını destekleyecek şekilde tasarlanmıştır. Proje iki kişilik bir geliştirme ekibi tarafından yürütülmüştür.
 
-StudyFlow is a mobile application designed to help students organize their study schedules, manage tasks, and track their study progress.
+## Özellikler
 
-## Technologies and Tools
+- **Çoklu dil desteği:** Türkçe ve İngilizce arayüz. Dil tercihi uygulama içerisinden değiştirilebilir ve cihazda saklanır.
+- **Ders yönetimi:** Ders oluşturma, derslere renk atama ve dersleri ilişkili görevleriyle birlikte silme.
+- **Görev yönetimi:** Son tarih ve öncelik belirleyerek görev oluşturma; görevleri arama, filtreleme, tamamlama ve silme.
+- **Odak sayacı:** 15, 25 ve 45 dakikalık çalışma oturumları; duraklatma, sıfırlama ve tamamlanan oturumları kaydetme.
+- **İlerleme takibi:** Son 7 güne ait çalışma sürelerini gösteren animasyonlu grafikler ve ders bazlı tamamlanma göstergeleri.
+- **Yerel veri saklama:** Hive kullanılarak ders, görev ve çalışma verilerinin cihazda saklanması. Temel özellikler çevrimdışı kullanılabilir.
+- **Resmî tatil takvimi:** HTTP ve JSON aracılığıyla Türkiye resmî tatillerini görüntüleme.
+- **Bulut yedekleme:** Firebase yapılandırıldığında e-posta/parola ile hesap oluşturma, giriş yapma, planı buluta yedekleme ve geri yükleme.
+- **Canlı yedekleme durumu:** Firestore StreamBuilder aracılığıyla bulut yedeğinin varlığını takip etme.
 
-- **Flutter** – Mobile application development
-- **Dart** – Programming language used with Flutter
-- **Figma** – User interface design and prototyping
+## Kullanılan Teknolojiler
 
-### Technologies Included in the Technical Plan
-
-- Provider / ChangeNotifier
+- Flutter
+- Dart
+- Provider
+- MVVM Architecture
 - Hive
 - Firebase Authentication
 - Cloud Firestore
 - HTTP / JSON
 
-These technologies are included in the project's technical plan and do not necessarily represent completed implementations.
+## Mimari
 
-## Current Project Status – Week 7
+Uygulama, **MVVM (Model-View-ViewModel)** mimarisi ve Provider durum yönetimi yaklaşımıyla geliştirilmiştir.
 
-### Completed Work
+- `models`: Veri modelleri.
+- `data`: Hive, Firebase ve veri erişim işlemleri.
+- `viewmodels`: Uygulama durumu ve iş mantığı.
+- `views`: Kullanıcı arayüzü ve ekranlar.
 
-- Defined the project concept, scope, and main features.
-- Prepared the technical report.
-- Planned the application's technical structure.
-- Designed the application screens and user interface.
-- Prepared the user guide and test scenarios.
-- Started developing the mobile application using Flutter.
-- Organized the project files and documentation.
+```mermaid
+flowchart LR
+  V[Flutter Screens] --> VM[StudyViewModel / Provider]
+  VM --> R[StudyRepository]
+  R --> H[(Hive)]
+  C[Account Screen] --> F[CloudService]
+  F --> A[Firebase Auth]
+  F --> D[(Cloud Firestore)]
+```
 
-### Current Status
+Yerel plan verileri JSON formatında Hive içerisinde saklanır. Bulut işlemleri kullanıcı tarafından başlatılan tam plan yedekleme ve geri yükleme işlemleridir; otomatik iki yönlü senkronizasyon bu sürümde bulunmamaktadır.
 
-As of Week 7, StudyFlow is in its early development stage. The project planning, user interface designs, and documentation have been prepared.
+Odak sayacı, uygulama arka plana alındığında geçen gerçek zamanı hesaba katar. Ancak uygulama tamamen sonlandırıldığında aktif sayaç oturumu korunmaz.
 
-**The StudyFlow mobile application is being developed using Flutter.**
+## Kurulum ve Çalıştırma
 
-Further feature implementation, integration, and testing are still in progress.
+### Gereksinimler
 
-### Next Steps
+- Flutter SDK
+- Dart SDK
+- Android için Android Studio ve Android SDK
+- iOS için macOS, Xcode ve CocoaPods
+- VS Code (önerilir)
 
-- Continue developing the application using Flutter.
-- Implement the remaining planned features.
-- Complete the necessary integrations.
-- Test the application and resolve identified issues.
-- Prepare the final project submission.
+### Projeyi Çalıştırma
+
+Depoyu bilgisayarınıza klonladıktan sonra proje klasöründe terminal açın:
+
+```bash
+flutter pub get
+flutter devices
+flutter run
+```
+
+`flutter devices` komutuyla bağlı cihazları ve kullanılabilir simülatörleri görüntüleyebilirsiniz.
+
+Uygulamayı Android emülatöründe, Android cihazda, iOS simülatöründe veya USB ile bağlı bir iPhone üzerinde çalıştırabilirsiniz.
+
+### Test ve Kod Kontrolü
+
+```bash
+flutter test
+flutter analyze
+```
+
+### Android APK Oluşturma
+
+```bash
+flutter build apk --debug
+```
+
+Oluşturulan test APK dosyasının konumu:
+
+`build/app/outputs/flutter-apk/app-debug.apk`
+
+Bu APK test amaçlıdır. Google Play Store dağıtımı için release imzalama ve yayınlama ayarları ayrıca yapılmalıdır.
+
+### iOS Üzerinde Çalıştırma
+
+iOS geliştirmesi için macOS ve Xcode gereklidir. Xcode kurulumu ve iOS imzalama ayarları tamamlandıktan sonra:
+
+```bash
+flutter run
+```
+
+Komutuyla bağlı iOS cihazında veya simülatörde uygulama çalıştırılabilir. App Store dağıtımı için ayrıca Apple Developer ve yayınlama ayarları gerekir.
+
+## Firebase Yapılandırması
+
+Firebase özelliklerini kullanmak için kendi Firebase projenizin yapılandırılması gerekir.
+
+1. Firebase Console üzerinden bir proje oluşturun.
+2. Authentication bölümünde Email/Password giriş yöntemini etkinleştirin.
+3. Cloud Firestore veritabanını oluşturun.
+4. `firestore.rules` dosyasındaki güvenlik kurallarını Firebase projenize uygulayın.
+5. `firebase.example.json` dosyasını `firebase.local.json` adıyla kopyalayın.
+6. Firebase proje bilgilerinizi ilgili yapılandırma dosyasına girin.
+
+Uygulamayı Firebase ayarlarıyla çalıştırmak için:
+
+```bash
+flutter run --dart-define-from-file=firebase.local.json
+```
+
+Firebase yapılandırması yapılmadığında uygulamanın yerel özellikleri kullanılabilir; bulut özellikleri için geçerli Firebase ayarları gereklidir.
+
+**Güvenlik notu:** Gerçek API yapılandırma dosyalarını, servis hesabı dosyalarını veya özel anahtarları GitHub deposuna yüklemeyin. `firebase.local.json` gibi yerel yapılandırma dosyaları sürüm kontrolünün dışında tutulmalıdır.
+
+Resmî Firebase Flutter rehberi:  
+https://firebase.google.com/docs/flutter/setup
+
+## Veri Modelleri
+
+| Model | Alanlar |
+|---|---|
+| `Course` | id, name, color |
+| `StudyTask` | id, title, courseId, due, done, priority |
+| `FocusSession` | date, minutes |
+
+Görevler, `courseId` alanı aracılığıyla ilgili dersle ilişkilendirilir. Çalışma oturumları ise derslerden bağımsız olarak kaydedilir.
+
+Firebase bulut yedekleme yolu:
+
+`users/{uid}/backups/planner`
+
+Kullanıcılar yalnızca kendi hesaplarına ait yedeklere erişebilecek şekilde güvenlik kuralları tanımlanmıştır.
+
+## Kullanılan Harici API
+
+Türkiye resmî tatil bilgileri Nager.Date API üzerinden alınır.
+
+https://date.nager.at/api/v3/PublicHolidays/{year}/TR
+
+Tatil takviminin görüntülenmesi internet bağlantısı gerektirir. API isteğinin başarısız olması yerel ders ve görev verilerini etkilemez.
+
+## Demo Akışı
+
+StudyFlow'un temel kullanım senaryosu:
+
+1. Yeni bir ders oluşturma.
+2. Derse bağlı bir görev ekleme.
+3. Görevi tamamlama.
+4. İlerleme ekranından çalışma istatistiklerini görüntüleme.
+5. Odak sayacını kullanarak çalışma oturumu tamamlama.
+6. Çalışma oturumunu kaydetme.
+7. Uygulamayı yeniden açarak yerel verilerin korunduğunu gösterme.
+8. Resmî tatil takvimini görüntüleme.
+9. Firebase yapılandırması tamamlandığında hesap ve bulut yedekleme özelliklerini gösterme.
+
+## Geliştirme Ekibi
+
+StudyFlow, iki kişilik bir ekip tarafından geliştirilmiştir.
+Ayşe Nur Arslanoğlu
+Esma Çılgınoğlu 
+
+**Platformlar:** iOS & Android  
+**Proje:** Mobile Programming
 
 ## Contributors
 
